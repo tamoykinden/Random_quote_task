@@ -61,21 +61,73 @@ def likes_quote(request, quote_id):
     """Лайк цитаты"""
 
     if request.method == 'POST':
-        quote = get_object_or_404(Quote, id = quote_id)
+        quote = get_object_or_404(Quote, id=quote_id)
+        liked_key = f'liked_{quote_id}'
+        disliked_key = f'disliked_{quote_id}'
+        
+        # Если лайкал - убираем лайк
+        if request.session.get(liked_key):
+            quote.likes -= 1
+            quote.save()
+            del request.session[liked_key]
+            return JsonResponse({'likes': quote.likes, 'dislikes': quote.dislikes, 'action': 'unliked'})
+        
+        # Если уже дизлайкал - убираем дизлайк и ставим лайк
+        if request.session.get(disliked_key):
+            quote.dislikes -= 1
+            quote.likes += 1
+            quote.save()
+            del request.session[disliked_key]
+            request.session[liked_key] = True
+            return JsonResponse({'likes': quote.likes, 'dislikes': quote.dislikes, 'action': 'liked'})
+
+        # Если еще не голосовал - ставим лайк
         quote.likes += 1
         quote.save()
-        return JsonResponse({'likes': quote.likes, 'dislikes': quote.dislikes})
-    return JsonResponse({'error': 'Invalid request'}, status = 400)
+        request.session[liked_key] = True
+        return JsonResponse({
+            'likes': quote.likes, 
+            'dislikes': quote.dislikes,
+            'action': 'liked'
+        })
+
+    return JsonResponse({'error': 'Invalid request'}, status=400)
 
 def dislikes_quote(request, quote_id):
     """Дизлайк цитаты"""
 
     if request.method == 'POST':
-        quote = get_object_or_404(Quote, id = quote_id)
+        quote = get_object_or_404(Quote, id=quote_id)
+        liked_key = f'liked_{quote_id}'
+        disliked_key = f'disliked_{quote_id}'
+
+        # Если уже дизлайкал, убираем дизлайк
+        if request.session.get(disliked_key):
+            quote.dislikes -= 1
+            quote.save()
+            del request.session[disliked_key]
+            return JsonResponse({'likes': quote.likes, 'dislikes': quote.dislikes, 'action': 'undisliked'})
+        
+        # Если лайкал - убираем лайк и ставим дизлайк
+        if request.session.get(liked_key):
+            quote.likes -= 1
+            quote.dislikes += 1
+            quote.save()
+            del request.session[liked_key]
+            request.session[disliked_key] = True
+            return JsonResponse({'likes': quote.likes, 'dislikes': quote.dislikes, 'action': 'disliked'})
+        
+        # Если еще не голосовал - ставим дизлайк
         quote.dislikes += 1
         quote.save()
-        return JsonResponse({'likes': quote.likes, 'dislikes': quote.dislikes})
-    return JsonResponse({'error': 'Invalid request'}, status = 400)
+        request.session[disliked_key] = True
+        return JsonResponse({
+            'likes': quote.likes, 
+            'dislikes': quote.dislikes,
+            'action': 'disliked'
+        })
+
+    return JsonResponse({'error': 'Invalid request'}, status=400)
 
 def top_quotes(request):
     """10 популярных цитат по лайкам"""

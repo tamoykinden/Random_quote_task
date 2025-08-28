@@ -23,11 +23,13 @@
 
                     <div class="mt-4">
                         <button onclick="rateQuote('like', {{ quote.id }})" 
-                                class="btn btn-success btn-lg me-2">
+                                class="btn btn-success btn-lg me-2"
+                                id="like-btn-{{ quote.id }}">
                             👍 <span id="likes-{{ quote.id }}">{{ quote.likes }}</span>
                         </button>
                         <button onclick="rateQuote('dislike', {{ quote.id }})" 
-                                class="btn btn-danger btn-lg me-2">
+                                class="btn btn-danger btn-lg me-2"
+                                id="dislike-btn-{{ quote.id }}">
                             👎 <span id="dislikes-{{ quote.id }}">{{ quote.dislikes }}</span>
                         </button>
                         <span class="badge bg-secondary fs-6">
@@ -76,8 +78,36 @@ function rateQuote(action, quoteId) {
             // Обновляем счетчики
             document.getElementById('likes-' + quoteId).textContent = data.likes;
             document.getElementById('dislikes-' + quoteId).textContent = data.dislikes;
+            
+            // Обновляем стили кнопок
+            updateButtonStyles(quoteId, data.action);
         }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('Произошла ошибка при отправке оценки');
     });
+}
+
+function updateButtonStyles(quoteId, action) {
+    const likeBtn = document.getElementById('like-btn-' + quoteId);
+    const dislikeBtn = document.getElementById('dislike-btn-' + quoteId);
+    
+    // Сбрасываем все активные стили
+    likeBtn.classList.remove('btn-primary', 'active');
+    dislikeBtn.classList.remove('btn-primary', 'active');
+    likeBtn.classList.add('btn-success');
+    dislikeBtn.classList.add('btn-danger');
+    
+    // Применяем активные стили в зависимости от действия
+    if (action === 'liked' || action === 'switched_to_like') {
+        likeBtn.classList.remove('btn-success');
+        likeBtn.classList.add('btn-primary', 'active');
+    } else if (action === 'disliked' || action === 'switched_to_dislike') {
+        dislikeBtn.classList.remove('btn-danger');
+        dislikeBtn.classList.add('btn-primary', 'active');
+    }
+    // Для 'unliked' и 'undisliked' остаются стандартные стили
 }
 
 // Функция для получения CSRF токена
@@ -95,5 +125,24 @@ function getCookie(name) {
     }
     return cookieValue;
 }
+
+// При загрузке страницы проверяем состояние кнопок
+document.addEventListener('DOMContentLoaded', function() {
+    {% if quote %}
+        // Можно добавить начальную проверку состояния голосования
+        // через дополнительный AJAX-запрос или передачу данных из Django
+    {% endif %}
+});
 </script>
+
+<style>
+.btn.active {
+    transform: scale(1.05);
+    box-shadow: 0 0 10px rgba(0, 123, 255, 0.5);
+}
+.quote-card {
+    border-radius: 15px;
+    border: none;
+}
+</style>
 {% endblock %}
