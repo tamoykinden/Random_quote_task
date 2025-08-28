@@ -1,0 +1,82 @@
+{% extends 'quotes/base.html' %}
+
+{% block title %}Статистика{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-12">
+        <h2 class="mb-4">📊 Статистика цитатника</h2>
+
+        <div class="row">
+            <!-- Карточка общая статистика -->
+            <div class="col-md-6 mb-4">
+                <div class="card bg-primary text-white">
+                    <div class="card-body text-center">
+                        <h5>📈 Общая статистика</h5>
+                        <div class="display-4 fw-bold">{{ stats.total_quotes }}</div>
+                        <p>Всего цитат</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <div class="card bg-info text-white">
+                    <div class="card-body text-center">
+                        <h5>👀 Просмотры</h5>
+                        <div class="display-4 fw-bold">{{ stats.total_views }}</div>
+                        <p>Всего просмотров</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <div class="card bg-success text-white">
+                    <div class="card-body text-center">
+                        <h5>👍 Лайки</h5>
+                        <div class="display-4 fw-bold">{{ stats.total_likes }}</div>
+                        <p>Всего лайков</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6 mb-4">
+                <div class="card bg-danger text-white">
+                    <div class="card-body text-center">
+                        <h5>👎 Дизлайки</h5>
+                        <div class="display-4 fw-bold">{{ stats.total_dislikes }}</div>
+                        <p>Всего дизлайков</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% if stats.most_popular %}
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5>⭐ Самая популярная цитата</h5>
+                </div>
+                <div class="card-body">
+                    <blockquote class="blockquote">
+                        <p>"{{ stats.most_popular.text }}"</p>
+                        <footer class="blockquote-footer">
+                            {{ stats.most_popular.source.name }}
+                            <cite>({{ stats.most_popular.source.get_type_display }})</cite>
+                        </footer>
+                    </blockquote>
+                    <div class="mt-2">
+                        <span class="badge bg-success me-2">👍 {{ stats.most_popular.likes }}</span>
+                        <span class="badge bg-danger me-2">👎 {{ stats.most_popular.dislikes }}</span>
+                        <span class="badge bg-info">👀 {{ stats.most_popular.count_views }}</span>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+
+        <div class="text-center mt-4">
+            <a href="{% url 'quotes:random_quote' %}" class="btn btn-primary">
+                🎲 К случайной цитате
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

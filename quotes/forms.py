@@ -15,7 +15,7 @@ class SourceForm(forms.ModelForm):
         }
 class QuoteForm(forms.ModelForm):
     # 2 доп поля source_name и source-type
-    source_name = forms.CharField(max_length=150, label='Источник', widgets = forms.TextInput(attrs={'class': 'form-control'}))
+    source_name = forms.CharField(max_length=150, label='Источник', widget = forms.TextInput(attrs={'class': 'form-control'}))
     source_type = forms.ChoiceField(choices=Source._meta.get_field('type').choices, # -meta - доступ к мета информации, get_field - получаем поле type, .choises - список choises из этого поля
     label = 'Тип источника',
     widget=forms.Select(attrs={'class': 'form-control'})
