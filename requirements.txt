@@ -12,10 +12,12 @@ psycopg2-binary==2.9.10
 pycodestyle==2.14.0
 pyflakes==3.4.0
 Pygments==2.19.2
+pyngrok==7.3.0
 pytest==8.4.1
 pytest-cov==6.2.1
 pytest-django==4.11.1
 python-dotenv==1.1.1
+PyYAML==6.0.2
 sqlparse==0.5.3
 tomli==2.2.1
 typing_extensions==4.15.0
